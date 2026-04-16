@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIF Cerdeño - Mª Paz Álvarez</title>
+    <style>
+        :root {
+            /* Nueva Paleta: Azul Laboratorio / Acero */
+            --bg-main: #eef2f7;
+            --panel-bg: #ffffff;
+            --header-gradient: linear-gradient(135deg, #1a3a5d 0%, #2c5282 100%);
+            --accent-primary: #3182ce;
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --danger: #e53e3e;
+            --success: #38a169;
+            --border-color: #cbd5e0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Cabecera Profesional */
+        header {
+            background: var(--header-gradient);
+            padding: 1rem 2.5rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .header-title small {
+            color: #bee3f8;
+            font-weight: 500;
+        }
+
+        .header-author h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 400;
+            background: rgba(255,255,255,0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        /* Layout */
+        main {
+            display: grid;
+            grid-template-columns: 340px 1fr 340px;
+            gap: 20px;
+            padding: 20px;
+            flex-grow: 1;
+            box-sizing: border-box;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+        }
+
+        h2.section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            margin-top: 0;
+            color: var(--accent-primary);
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        /* Pantalla Central Autoanalizador */
+        #autoanalyzer {
+            background-color: #f8fafc;
+            position: relative;
+            border: 2px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th {
+            text-align: left;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            padding: 0 10px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 10px;
+            background: white;
+            border-top: 1px solid #edf2f7;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        td:first-child { border-left: 1px solid #edf2f7; border-radius: 8px 0 0 8px; }
+        td:last-child { border-right: 1px solid #edf2f7; border-radius: 0 8px 8px 0; }
+
+        .value-cell {
+            font-family: 'Consolas', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #2d3748;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        .high { background-color: #fed7d7; color: #9b2c2c; }
+        .normal { background-color: #c6f6d5; color: #22543d; }
+
+        /* Botones y Controles */
+        .controls {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .patient-btn {
+            background-color: #fff;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .patient-btn strong {
+            display: block;
+            color: var(--accent-primary);
+            margin-bottom: 4px;
+        }
+
+        .patient-btn:hover { 
+            border-color: var(--accent-primary);
+            background-color: #ebf8ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(49, 130, 206, 0.1);
+        }
+
+        button.primary { 
+            background-color: var(--accent-primary); 
+            border: none; 
+            font-weight: 700; 
+            color: white; 
+            padding: 15px; 
+            border-radius: 10px; 
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: background 0.2s;
+        }
+        button.primary:hover { background-color: #2b6cb0; }
+
+        #screen-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            border-radius: 12px;
+            font-weight: bold;
+            color: var(--accent-primary);
+        }
+
+        /* Paneles de Resultados */
+        .comp-test {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border: 1px solid #edf2f7;
+        }
+
+        .result-box {
+            background: white;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 6px;
+            min-height: 20px;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Formulario Diagnóstico */
+        .diagnose-section select {
+            width: 100%;
+            background: white;
+            color: var(--text-dark);
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            appearance: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-title">
+        <h1>CIF CERDEÑO - FISIOPATOLOGÍA GENERAL</h1>
+        <small>Módulo: Aparato Digestivo • Estación de Bioquímica Clínica</small>
+    </div>
+    <div class="header-author">
+        <h2>Mª Paz Álvarez</h2>
+    </div>
+</header>
+
+<main>
+    <aside class="panel">
+        <h2 class="section-title">Entrada de Muestras</h2>
+        <div class="controls" style="overflow-y: auto; max-height: 70vh; padding-right: 5px;">
+            <button class="patient-btn" onclick="loadPatient(0)">
+                <strong>Muestra #99201</strong>
+                Dolor epigástrico agudo irradiado a espalda, fiebre y vómitos constantes.
+            </button>
+            <button class="patient-btn" onclick="loadPatient(1)">
+                <strong>Muestra #99202</strong>
+                Cansancio extremo, pérdida de apetito e ictericia evidente en escleras.
+            </button>
+            <button class="patient-btn" onclick="loadPatient(2)">
+                <strong>Muestra #99203</strong>
+                Náuseas y dolor intermitente en el costado derecho tras comidas grasas.
+            </button>
+            <button class="patient-btn" onclick="loadPatient(3)">
+                <strong>Muestra #99204</strong>
+                Crisis de dolor abdominal con deposiciones diarreicas sanguinolentas.
+            </button>
+            <button class="patient-btn" onclick="loadPatient(4)">
+                <strong>Muestra #99205</strong>
+                Ardor estomacal persistente que empeora en ayunas.
+            </button>
+            <button class="patient-btn" onclick="loadPatient(5)">
+                <strong>Muestra #99206</strong>
+                Paciente con historial de alcoholismo, abdomen globoso y piel amarillenta.
+            </button>
+            <button class="patient-btn" onclick="loadPatient(6)">
+                <strong>Muestra #99207</strong>
+                Distensión abdominal persistente, anemia y fallo en el crecimiento.
+            </button>
+        </div>
+    </aside>
+
+    <section class="panel" id="autoanalyzer">
+        <div id="screen-overlay">⚙️ PROCESANDO MUESTRA DE SUERO...</div>
+        <h2 class="section-title">Monitor de Procesamiento Bioquímico</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parámetro</th>
+                    <th>Valor</th>
+                    <th>Ref. Real</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="results-body">
+                <tr><td colspan="4" style="text-align:center; padding: 60px 0; color: var(--text-light);">← Seleccione un paciente para cargar el suero en el rotor</td></tr>
+            </tbody>
+        </table>
+
+        <div class="controls">
+            <button class="primary" onclick="runAnalysis()">Ejecutar Análisis de Suero</button>
+        </div>
+    </section>
+
+    <aside class="panel">
+        <h2 class="section-title">Pruebas Complementarias</h2>
+        
+        <div class="comp-test">
+            <strong>Coprología / Marcadores Heces</strong>
+            <div id="heces-res" class="result-box">Pendiente de solicitud...</div>
+            <button onclick="showComp('heces')" style="font-size: 0.7rem; margin-top: 8px; width: 100%; cursor:pointer;">Analizar Muestra de Heces</button>
+        </div>
+
+        <div class="comp-test">
+            <strong>Diagnóstico por Imagen / Hemato</strong>
+            <div id="otros-res" class="result-box">Pendiente de solicitud...</div>
+            <button onclick="showComp('otros')" style="font-size: 0.7rem; margin-top: 8px; width: 100%; cursor:pointer;">Solicitar Pruebas Extra</button>
+        </div>
+
+        <div class="diagnose-section" style="margin-top: 15px; background: #ebf4ff; padding: 15px; border-radius: 10px;">
+            <h2 class="section-title" style="border:none; margin-bottom:10px;">Validación Final</h2>
+            <select id="diag-select">
+                <option value="">-- Seleccione Patología --</option>
+                <option value="pancreatitis">Pancreatitis</option>
+                <option value="hepatitis">Hepatitis</option>
+                <option value="colelitiasis">Colelitiasis</option>
+                <option value="eii">Enfermedad Inflamatoria Intestinal</option>
+                <option value="gastritis">Gastritis</option>
+                <option value="cirrosis">Cirrosis Hepática</option>
+                <option value="celiaquia">Celiaquía</option>
+            </select>
+            <button onclick="checkDiagnosis()" class="primary" style="width: 100%;">Validar Informe</button>
+        </div>
+    </aside>
+</main>
+
+<script>
+    const patients = [
+        { key: "pancreatitis", data: { alt: 39, ast: 36, ggt: 42, bili: 0.8, amil: 520, pcr: 110 }, heces: "Sangre Oculta: Negativo | Calprotectina normal.", otros: "Eco: Signos de inflamación y líquido peripancreático." },
+        { key: "hepatitis", data: { alt: 1280, ast: 1040, ggt: 90, bili: 3.1, amil: 40, pcr: 18 }, heces: "Heces sin alteraciones bioquímicas.", otros: "Marcado patrón de necrosis hepatocelular (Citólisis)." },
+        { key: "colelitiasis", data: { alt: 62, ast: 55, ggt: 450, bili: 4.8, amil: 60, pcr: 12 }, heces: "Heces de coloración clara (hipocolia).", otros: "Bilirrubina Directa: 4.0 mg/dL. Eco: Barro y cálculos biliares." },
+        { key: "eii", data: { alt: 22, ast: 21, ggt: 24, bili: 0.5, amil: 35, pcr: 58 }, heces: "Sangre Oculta: POSITIVO (+) | Calprotectina: 640 µg/g", otros: "Perfil hepático normal. PCR elevada de origen intestinal." },
+        { key: "gastritis", data: { alt: 28, ast: 26, ggt: 20, bili: 0.7, amil: 41, pcr: 6 }, heces: "Heces: Antígeno H. Pylori POSITIVO", otros: "Hemoglobina: 11.1 g/dL. VCM: 79 fL (Anemia leve)." },
+        { key: "cirrosis", data: { alt: 88, ast: 112, ggt: 155, bili: 3.4, amil: 44, pcr: 10 }, heces: "Normal", otros: "Protrombina: 52%. Albúmina: 2.7 g/dL (Hipoalbuminemia)." },
+        { key: "celiaquia", data: { alt: 18, ast: 20, ggt: 21, bili: 0.4, amil: 33, pcr: 2 }, heces: "Presencia de ácidos grasos (Esteatorrea).", otros: "Anticuerpos IgA anti-transglutaminasa: POSITIVOS." }
+    ];
+
+    let currentPatient = null;
+
+    function loadPatient(id) {
+        currentPatient = patients[id];
+        document.getElementById('results-body').innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 60px 0; color: var(--accent-primary);">Muestra #'+(99201+id)+' lista. Pulse "Ejecutar Análisis".</td></tr>';
+        document.getElementById('heces-res').innerText = "Pendiente de solicitud...";
+        document.getElementById('otros-res').innerText = "Pendiente de solicitud...";
+        document.getElementById('diag-select').value = "";
+    }
+
+    function runAnalysis() {
+        if (!currentPatient) return alert("Seleccione primero un paciente del listado izquierdo.");
+        const overlay = document.getElementById('screen-overlay');
+        overlay.style.display = "flex";
+        setTimeout(() => {
+            overlay.style.display = "none";
+            displayResults();
+        }, 1200);
+    }
+
+    function displayResults() {
+        const d = currentPatient.data;
+        const rows = [
+            { n: "ALT (GPT)", v: d.alt, r: "< 41 U/L", h: d.alt > 41 },
+            { n: "AST (GOT)", v: d.ast, r: "< 40 U/L", h: d.ast > 40 },
+            { n: "GGT", v: d.ggt, r: "8 - 61 U/L", h: d.ggt > 61 },
+            { n: "Bilirrubina T.", v: d.bili, r: "0.1 - 1.2 mg/dL", h: d.bili > 1.2 },
+            { n: "Amilasa", v: d.amil, r: "30 - 110 U/L", h: d.amil > 110 },
+            { n: "PCR", v: d.pcr, r: "< 5.0 mg/L", h: d.pcr > 5 }
+        ];
+
+        let html = "";
+        rows.forEach(row => {
+            html += `<tr>
+                <td><strong>${row.n}</strong></td>
+                <td class="value-cell">${row.v}</td>
+                <td style="color: #a0aec0; font-size: 0.8rem;">${row.r}</td>
+                <td><span class="status-badge ${row.h ? 'high' : 'normal'}">${row.h ? '▲ HIGH' : 'NORMAL'}</span></td>
+            </tr>`;
+        });
+        document.getElementById('results-body').innerHTML = html;
+    }
+
+    function showComp(type) {
+        if (!currentPatient) return;
+        if (type === 'heces') document.getElementById('heces-res').innerText = currentPatient.heces;
+        if (type === 'otros') document.getElementById('otros-res').innerText = currentPatient.otros;
+    }
+
+    function checkDiagnosis() {
+        const selected = document.getElementById('diag-select').value;
+        if (!selected) return alert("Seleccione un diagnóstico para validar el caso.");
+        
+        if (selected === currentPatient.key) {
+            alert("✅ EXCELENTE: El diagnóstico de " + selected.toUpperCase() + " es correcto según el perfil bioquímico.");
+        } else {
+            alert("❌ ERROR: El perfil analítico no corresponde con esa patología. Analice de nuevo los biomarcadores elevados.");
+        }
+    }
+</script>
+
+</body>
+</html>
